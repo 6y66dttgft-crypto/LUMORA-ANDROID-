@@ -60,7 +60,7 @@ class _CallHistoryPageState extends State<CallHistoryPage> {
           onRefresh: _refresh,
           child: ListView(children: const [
             SizedBox(height: 90),
-            Icon(Icons.call_log_outlined, color: _callTeal, size: 58),
+            Icon(Icons.call_outlined, color: _callTeal, size: 58),
             SizedBox(height: 14),
             Center(child: Text('لا توجد مكالمات بعد', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold))),
             SizedBox(height: 8),
