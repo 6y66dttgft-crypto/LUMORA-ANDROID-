@@ -26,6 +26,36 @@ jobs:
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name lumora .
 
+      - name: Configure Google OAuth deep link
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          if not manifest.exists():
+              raise SystemExit("AndroidManifest.xml was not generated.")
+          source = manifest.read_text()
+          if "io.supabase.lumora" not in source:
+              activity = re.search(r'<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
+              if not activity:
+                  raise SystemExit("Could not find MainActivity in AndroidManifest.xml.")
+              end = source.find("</activity>", activity.end())
+              if end < 0:
+                  raise SystemExit("MainActivity closing tag was not found.")
+              intent_filter = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="io.supabase.lumora" android:host="login-callback" />
+                  </intent-filter>
+              """
+              source = source[:end] + intent_filter + source[end:]
+              manifest.write_text(source)
+          print("Google OAuth callback deep link configured.")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -62,21 +92,21 @@ jobs:
           if not p.exists():
               raise SystemExit("Expected Android Kotlin Gradle file was not generated.")
           s = p.read_text()
-          imports = "import java.io.FileInputStream\nimport java.util.Properties\n\n"
+          imports = "import java.io.FileInputStream\\nimport java.util.Properties\\n\\n"
           if "val keystoreProperties = Properties()" not in s:
               s = imports + s
               marker = "android {"
               if marker not in s:
                   raise SystemExit("Could not find android block.")
-              setup = '''val keystoreProperties = Properties()
+              setup = \'\'\'val keystoreProperties = Properties()
           val keystorePropertiesFile = rootProject.file("key.properties")
           if (keystorePropertiesFile.exists()) {
               keystoreProperties.load(FileInputStream(keystorePropertiesFile))
           }
 
-          '''
+          \'\'\'
               s = s.replace(marker, setup + marker, 1)
-          signing = '''    signingConfigs {
+          signing = \'\'\'    signingConfigs {
                   create("release") {
                       keyAlias = keystoreProperties["keyAlias"] as String
                       keyPassword = keystoreProperties["keyPassword"] as String
@@ -85,14 +115,14 @@ jobs:
                   }
               }
 
-          '''
+          \'\'\'
           if 'create("release")' not in s:
               s = s.replace("    buildTypes {", signing + "    buildTypes {", 1)
           s = s.replace('signingConfig = signingConfigs.getByName("debug")',
                         'signingConfig = signingConfigs.getByName("release")')
           if 'signingConfig = signingConfigs.getByName("release")' not in s:
               s = s.replace('        release {',
-                            '        release {\n            signingConfig = signingConfigs.getByName("release")', 1)
+                            '        release {\\n            signingConfig = signingConfigs.getByName("release")', 1)
           p.write_text(s)
           PY
 
