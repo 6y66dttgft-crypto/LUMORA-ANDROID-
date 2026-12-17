@@ -13,6 +13,7 @@ Future<void> main() async {
 const Color ink = Color(0xFF071014);
 const Color panel = Color(0xFF101E23);
 const Color teal = Color(0xFF27D7C2);
+const Color gold = Color(0xFFD8B765);
 const Color muted = Color(0xFF9CB1B5);
 
 class LumoraApp extends StatelessWidget {
@@ -26,7 +27,11 @@ class LumoraApp extends StatelessWidget {
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: ink,
-        colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.dark),
+        colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.dark).copyWith(secondary: gold, surface: panel),
+        appBarTheme: const AppBarTheme(foregroundColor: Colors.white, elevation: 0, centerTitle: false),
+        cardTheme: CardThemeData(color: panel, elevation: 0, margin: const EdgeInsets.symmetric(vertical: 6)),
+        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: teal, foregroundColor: ink, textStyle: const TextStyle(fontWeight: FontWeight.bold))),
+        inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: panel, labelStyle: const TextStyle(color: muted), prefixIconColor: teal, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: gold.withValues(alpha: .25))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: gold.withValues(alpha: .18))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: teal, width: 1.5))),
         useMaterial3: true,
         fontFamily: 'Arial',
       ),
@@ -93,9 +98,9 @@ class _MainShellState extends State<MainShell> {
       appBar: AppBar(
         backgroundColor: ink,
         title: const Row(children: [
-          Icon(Icons.blur_on_rounded, color: teal, size: 28),
+          Icon(Icons.blur_on_rounded, color: gold, size: 28),
           SizedBox(width: 8),
-          Text('LUMORA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
+          Text('LUMORA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: gold)),
         ]),
         actions: [
           IconButton(onPressed: () => _notice(context, 'الإشعارات', 'ستظهر إشعارات حسابك هنا بعد ربط الخادم.'), icon: const Icon(Icons.notifications_none)),
@@ -105,7 +110,7 @@ class _MainShellState extends State<MainShell> {
       body: SafeArea(child: pages[tab]),
       bottomNavigationBar: NavigationBar(
         backgroundColor: panel,
-        indicatorColor: teal.withValues(alpha: .18),
+        indicatorColor: gold.withValues(alpha: .20),
         selectedIndex: tab,
         onDestinationSelected: (value) => setState(() => tab = value),
         destinations: const [
@@ -129,15 +134,15 @@ class DiscoverPage extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(colors: [Color(0xFF123C40), Color(0xFF102027)]),
-          border: Border.all(color: teal.withValues(alpha: .35)),
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF173D3B), Color(0xFF102027), Color(0xFF17202A)]),
+          border: Border.all(color: gold.withValues(alpha: .42)),
         ),
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('تواصل بلا حدود', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
           SizedBox(height: 8),
           Text('اكتشف أشخاصاً وثقافات جديدة من حول العالم.', style: TextStyle(color: muted)),
           SizedBox(height: 18),
-          Row(children: [Icon(Icons.public, color: teal), SizedBox(width: 8), Text('عالمي • آمن • بسيط', style: TextStyle(color: teal))]),
+          Row(children: [Icon(Icons.public, color: gold), SizedBox(width: 8), Text('عالمي • آمن • بسيط', style: TextStyle(color: gold))]),
         ]),
       ),
       const SizedBox(height: 22),
@@ -170,7 +175,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
-    const Center(child: CircleAvatar(radius: 42, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: teal))),
+    const Center(child: CircleAvatar(radius: 42, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: gold))),
     const SizedBox(height: 12),
     const Center(child: Text('ملفي الشخصي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
     const Center(child: Text('أكمل بياناتك بعد تسجيل الدخول', style: TextStyle(color: muted))),
@@ -202,7 +207,7 @@ class FeatureTile extends StatelessWidget {
   const FeatureTile({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
   @override
   Widget build(BuildContext context) => Card(color: panel, child: ListTile(
-    onTap: onTap, leading: CircleAvatar(backgroundColor: teal.withValues(alpha: .12), child: Icon(icon, color: teal)),
+    onTap: onTap, leading: CircleAvatar(backgroundColor: gold.withValues(alpha: .12), child: Icon(icon, color: gold)),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
     subtitle: Text(subtitle, style: const TextStyle(color: muted)),
     trailing: const Icon(Icons.chevron_left, color: teal),
@@ -218,7 +223,7 @@ class InfoCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     color: panel,
     child: Padding(padding: const EdgeInsets.all(16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: teal, size: 25), const SizedBox(width: 12),
+      Icon(icon, color: gold, size: 25), const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 5), Text(body, style: const TextStyle(color: muted, height: 1.5)),
