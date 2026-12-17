@@ -259,10 +259,35 @@ void _agencyDialog(BuildContext context) {
     ]),
     actions: [
       TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-      FilledButton(onPressed: () {
-        Navigator.pop(context);
-        _notice(context, 'الطلب غير مرسل', 'هذه واجهة تجريبية فقط. لن يتم إرسال الطلب حتى ربط حساب المستخدم وخدمة الوكالات بالخادم.');
-      }, child: const Text('متابعة')),
+      FilledButton(
+        onPressed: () async {
+          final agencyName = name.text.trim();
+          final countryCode = country.text.trim().toUpperCase();
+          if (agencyName.length < 2 || countryCode.length < 2 || countryCode.length > 3) {
+            _notice(context, 'بيانات غير مكتملة', 'أدخل اسم الوكالة ورمز الدولة مثل IQ.');
+            return;
+          }
+          try {
+            final user = Supabase.instance.client.auth.currentUser;
+            if (user == null) throw const AuthException('يجب تسجيل الدخول أولاً.');
+            await Supabase.instance.client.from('agency_applications').insert({
+              'applicant_id': user.id,
+              'agency_name': agencyName,
+              'country_code': countryCode,
+            });
+            if (!context.mounted) return;
+            Navigator.pop(context);
+            _notice(context, 'تم إرسال الطلب', 'وصل طلب الوكالة إلى الإدارة بحالة قيد المراجعة. لن يتم إنشاء وكالة قبل موافقة الإدارة.');
+          } on PostgrestException catch (e) {
+            _notice(context, 'تعذر إرسال الطلب', e.message);
+          } on AuthException catch (e) {
+            _notice(context, 'تعذر إرسال الطلب', e.message);
+          } catch (_) {
+            _notice(context, 'تعذر إرسال الطلب', 'تحقق من اتصال الخادم وتطبيق ترحيل قاعدة البيانات أولاً.');
+          }
+        },
+        child: const Text('إرسال طلب الوكالة'),
+      ),
     ],
   ));
 }
