@@ -39,8 +39,46 @@ class _ConversationListPageState extends State<ConversationListPage> {
     await next;
   }
 
+  Future<void> _hideAllChats() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: chatPanel,
+        title: const Text('حذف جميع الدردشات من حسابك؟'),
+        content: const Text('سيتم إخفاء كل المحادثات من قائمتك فقط. لن تُحذف رسائل الطرف الآخر أو سجلاته.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تأكيد الحذف')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await Supabase.instance.client.rpc('hide_all_my_conversations');
+      await refresh();
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حذف المحادثات من قائمتك.')));
+    } on PostgrestException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الحذف: ${e.message}')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر حذف المحادثات. طبّق تحديث قاعدة البيانات رقم 006.')));
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: chatInk,
+    appBar: AppBar(
+      backgroundColor: chatInk,
+      title: const Text('المحادثات'),
+      actions: [
+        IconButton(
+          tooltip: 'حذف جميع الدردشات',
+          onPressed: _hideAllChats,
+          icon: const Icon(Icons.delete_sweep_outlined, color: Colors.redAccent),
+        ),
+      ],
+    ),
+    body: FutureBuilder<List<Map<String, dynamic>>>(
     future: conversations,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) {
@@ -90,6 +128,7 @@ class _ConversationListPageState extends State<ConversationListPage> {
         ),
       );
     },
+    ),
   );
 }
 
