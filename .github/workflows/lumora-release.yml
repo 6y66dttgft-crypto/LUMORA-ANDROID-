@@ -1,0 +1,118 @@
+name: LUMORA Signed Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name lumora .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.LUMORA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.LUMORA_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LUMORA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LUMORA_KEY_ALIAS }}
+        run: |
+          test -n "$KEYSTORE_B64" || (echo "Missing LUMORA_KEYSTORE_BASE64" && exit 1)
+          test -n "$STORE_PASSWORD" || (echo "Missing LUMORA_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing LUMORA_KEY_PASSWORD" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing LUMORA_KEY_ALIAS" && exit 1)
+
+      - name: Install keystore and configure Android signing
+        env:
+          KEYSTORE_B64: ${{ secrets.LUMORA_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.LUMORA_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.LUMORA_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.LUMORA_KEY_ALIAS }}
+        run: |
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/lumora-upload.jks
+          test -s android/app/lumora-upload.jks
+          cat > android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=lumora-upload.jks
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          if not p.exists():
+              raise SystemExit("Expected Android Kotlin Gradle file was not generated.")
+          s = p.read_text()
+          imports = "import java.io.FileInputStream\nimport java.util.Properties\n\n"
+          if "val keystoreProperties = Properties()" not in s:
+              s = imports + s
+              marker = "android {"
+              if marker not in s:
+                  raise SystemExit("Could not find android block.")
+              setup = '''val keystoreProperties = Properties()
+          val keystorePropertiesFile = rootProject.file("key.properties")
+          if (keystorePropertiesFile.exists()) {
+              keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+          }
+
+          '''
+              s = s.replace(marker, setup + marker, 1)
+          signing = '''    signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["keyPassword"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["storePassword"] as String
+                  }
+              }
+
+          '''
+          if 'create("release")' not in s:
+              s = s.replace("    buildTypes {", signing + "    buildTypes {", 1)
+          s = s.replace('signingConfig = signingConfigs.getByName("debug")',
+                        'signingConfig = signingConfigs.getByName("release")')
+          if 'signingConfig = signingConfigs.getByName("release")' not in s:
+              s = s.replace('        release {',
+                            '        release {\n            signingConfig = signingConfigs.getByName("release")', 1)
+          p.write_text(s)
+          PY
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Build signed release APK
+        run: >-
+          flutter build apk --release --no-pub
+          --dart-define=SUPABASE_URL=https://evokoktdmwgvsodgfytr.supabase.co
+          --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_8wVCvbK9P6m56uMCFPF2JQ_ArSmXSjq
+
+      - name: Verify APK signature
+        run: |
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose "$APK"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: lumora-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
