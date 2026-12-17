@@ -31,3 +31,15 @@
 
 ## تنبيه
 هذه مرحلة تأسيس للواجهة والمشروع وليست نسخة كاملة أو APK إنتاجياً. يجب تنفيذ وربط واختبار كل خدمة خلفية قبل نشر التطبيق للمستخدمين.
+
+## ربط Supabase (مطلوب لتسجيل الدخول والبيانات)
+1. أنشئ مشروع Supabase خاصاً بتطبيق LUMORA.
+2. افتح SQL Editor ونفّذ الملف `supabase/migrations/202612170001_lumora_core.sql` مرة واحدة.
+3. من Project Settings ثم API انسخ Project URL وPublishable key فقط.
+4. مرّر القيم عند التشغيل دون وضعها في ملفات Git:
+   `flutter run --dart-define=SUPABASE_URL=YOUR_PROJECT_URL --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY`
+5. فعّل تأكيد البريد الإلكتروني واضبط SMTP قبل فتح التسجيل العام. تسجيل الهاتف يحتاج إعداد مزود SMS.
+6. عيّن أول مدير يدوياً من SQL Editor بعد إنشاء حسابه، باستخدام UUID الصحيح للحساب:
+   `update public.profiles set role = 'admin' where id = 'USER_UUID';`
+
+**تحذير أمني:** لا تستخدم `service_role` أو Secret key داخل تطبيق Android أو GitHub. مفاتيح الخادم الخاصة تبقى في بيئة خادم آمنة فقط.
