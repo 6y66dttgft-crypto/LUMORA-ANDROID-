@@ -5,6 +5,7 @@ const Color authInk = Color(0xFF071014);
 const Color authPanel = Color(0xFF101E23);
 const Color authTeal = Color(0xFF27D7C2);
 const Color authGold = Color(0xFFD8B765);
+const String googleRedirectUrl = 'io.supabase.lumora://login-callback/';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -60,6 +61,24 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    setState(() { busy = true; error = null; });
+    try {
+      await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: googleRedirectUrl,
+      );
+    } on AuthException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => error = 'تعذر فتح تسجيل Google. تحقق من إعداد Google في لوحة Supabase واتصال الإنترنت.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: authInk,
@@ -86,6 +105,27 @@ class _AuthScreenState extends State<AuthScreen> {
             onPressed: busy ? null : submit,
             style: FilledButton.styleFrom(backgroundColor: authTeal, foregroundColor: authInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
             child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(busy ? 'يرجى الانتظار...' : isRegister ? 'إنشاء حساب' : 'تسجيل الدخول', style: const TextStyle(fontWeight: FontWeight.bold))),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 14),
+            child: Row(children: [
+              Expanded(child: Divider(color: Colors.white24)),
+              Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('أو', style: TextStyle(color: Colors.white54))),
+              Expanded(child: Divider(color: Colors.white24)),
+            ]),
+          ),
+          OutlinedButton.icon(
+            onPressed: busy ? null : signInWithGoogle,
+            icon: const Text('G', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF4285F4))),
+            label: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('المتابعة باستخدام Google', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.white,
+              side: BorderSide(color: authTeal.withValues(alpha: .65)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
           ),
           TextButton(
             onPressed: busy ? null : () => setState(() { isRegister = !isRegister; error = null; }),
