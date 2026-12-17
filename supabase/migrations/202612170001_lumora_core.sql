@@ -317,3 +317,18 @@ for all to authenticated using (user_id = auth.uid()) with check (user_id = auth
 -- No client-side wallet balance or ledger writes are allowed.
 revoke insert, update, delete on public.wallets from anon, authenticated;
 revoke insert, update, delete on public.wallet_ledger from anon, authenticated;
+
+-- Enable Supabase Realtime for the chat message stream when the default publication exists.
+do $lumora$
+begin
+  if exists(select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists(
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'messages'
+     ) then
+    execute 'alter publication supabase_realtime add table public.messages';
+  end if;
+end;
+$lumora$;
