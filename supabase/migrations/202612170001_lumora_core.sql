@@ -161,6 +161,27 @@ create table if not exists public.match_preferences (
   updated_at timestamptz not null default now()
 );
 
+-- Security-definer helpers avoid recursive row-level-security checks on membership.
+create or replace function public.is_lumora_conversation_member(p_conversation_id uuid)
+returns boolean language sql stable security definer
+set search_path = public
+as $
+  select exists(
+    select 1 from public.conversation_members
+    where conversation_id = p_conversation_id and user_id = auth.uid()
+  );
+$;
+
+create or replace function public.is_lumora_conversation_creator(p_conversation_id uuid)
+returns boolean language sql stable security definer
+set search_path = public
+as $
+  select exists(
+    select 1 from public.conversations
+    where id = p_conversation_id and created_by = auth.uid()
+  );
+$;
+
 -- Provision a zero-balance wallet for every newly created profile.
 create or replace function public.create_lumora_wallet()
 returns trigger language plpgsql security definer
@@ -197,21 +218,21 @@ for update to authenticated using (id = auth.uid()) with check (id = auth.uid())
 
 create policy "members read conversations" on public.conversations
 for select to authenticated using (
-  exists(select 1 from public.conversation_members cm where cm.conversation_id = id and cm.user_id = auth.uid())
+  public.is_lumora_conversation_member(id)
 );
 create policy "authenticated create conversation" on public.conversations
 for insert to authenticated with check (created_by = auth.uid());
 create policy "members read membership" on public.conversation_members
 for select to authenticated using (
-  exists(select 1 from public.conversation_members mine where mine.conversation_id = conversation_id and mine.user_id = auth.uid())
+  public.is_lumora_conversation_member(conversation_id)
 );
 create policy "creator add conversation members" on public.conversation_members
 for insert to authenticated with check (
-  exists(select 1 from public.conversations c where c.id = conversation_id and c.created_by = auth.uid())
+  public.is_lumora_conversation_creator(conversation_id)
 );
 create policy "members read messages" on public.messages
 for select to authenticated using (
-  exists(select 1 from public.conversation_members cm where cm.conversation_id = conversation_id and cm.user_id = auth.uid())
+  public.is_lumora_conversation_member(conversation_id)
 );
 create policy "members send messages" on public.messages
 for insert to authenticated with check (
