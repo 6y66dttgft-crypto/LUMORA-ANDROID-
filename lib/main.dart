@@ -1,0 +1,212 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const LumoraApp());
+
+const Color ink = Color(0xFF071014);
+const Color panel = Color(0xFF101E23);
+const Color teal = Color(0xFF27D7C2);
+const Color muted = Color(0xFF9CB1B5);
+
+class LumoraApp extends StatelessWidget {
+  const LumoraApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'لومورا',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: ink,
+        colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.dark),
+        useMaterial3: true,
+        fontFamily: 'Arial',
+      ),
+      home: const Directionality(textDirection: TextDirection.rtl, child: MainShell()),
+    );
+  }
+}
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int tab = 0;
+  final pages = const [DiscoverPage(), MatchesPage(), ChatsPage(), ProfilePage()];
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: ink,
+        title: const Row(children: [
+          Icon(Icons.blur_on_rounded, color: teal, size: 28),
+          SizedBox(width: 8),
+          Text('LUMORA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
+        ]),
+        actions: [
+          IconButton(onPressed: () => _notice(context, 'الإشعارات', 'ستظهر إشعارات حسابك هنا بعد ربط الخادم.'), icon: const Icon(Icons.notifications_none)),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(child: pages[tab]),
+      bottomNavigationBar: NavigationBar(
+        backgroundColor: panel,
+        indicatorColor: teal.withValues(alpha: .18),
+        selectedIndex: tab,
+        onDestinationSelected: (value) => setState(() => tab = value),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'اكتشف'),
+          NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'مطابقة'),
+          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'المحادثات'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
+        ],
+      ),
+    );
+  }
+}
+
+class DiscoverPage extends StatelessWidget {
+  const DiscoverPage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          gradient: const LinearGradient(colors: [Color(0xFF123C40), Color(0xFF102027)]),
+          border: Border.all(color: teal.withValues(alpha: .35)),
+        ),
+        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('تواصل بلا حدود', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+          SizedBox(height: 8),
+          Text('اكتشف أشخاصاً وثقافات جديدة من حول العالم.', style: TextStyle(color: muted)),
+          SizedBox(height: 18),
+          Row(children: [Icon(Icons.public, color: teal), SizedBox(width: 8), Text('عالمي • آمن • بسيط', style: TextStyle(color: teal))]),
+        ]),
+      ),
+      const SizedBox(height: 22),
+      const SectionTitle('طرق التواصل'),
+      const SizedBox(height: 12),
+      FeatureTile(icon: Icons.video_call_outlined, title: 'مطابقة الفيديو', subtitle: 'ابدأ التعارف بمكالمة بعد تفعيل خدمة الفيديو.', onTap: () => _notice(context, 'مطابقة الفيديو', 'واجهة المطابقة جاهزة مبدئياً. يلزم ربط مزود مكالمات فيديو وخدمة المطابقة قبل تشغيل المكالمات الحقيقية.')),
+      FeatureTile(icon: Icons.chat_outlined, title: 'الدردشة', subtitle: 'تابع محادثاتك ورسائلك في مكان واحد.', onTap: () => _notice(context, 'الدردشة', 'افتح تبويب المحادثات لمعاينة الواجهة.')),
+      FeatureTile(icon: Icons.groups_outlined, title: 'الوكالات', subtitle: 'قدّم طلب إنشاء وكالة ليتم مراجعته من الإدارة.', onTap: () => _agencyDialog(context)),
+      const SizedBox(height: 18),
+      const SectionTitle('مجتمع لومورا'),
+      const SizedBox(height: 10),
+      const InfoCard(icon: Icons.shield_outlined, title: 'الأمان أولاً', body: 'لا تشارك معلوماتك الخاصة. أدوات الحظر والإبلاغ والإشراف يجب تفعيلها على الخادم قبل الإطلاق العام.'),
+    ],
+  );
+}
+
+class MatchesPage extends StatelessWidget {
+  const MatchesPage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
+    const SectionTitle('اكتشف أشخاصاً جدد'),
+    const SizedBox(height: 8),
+    const Text('اختر البلد واللغة لاحقاً عند ربط إعدادات البحث بحسابك.', style: TextStyle(color: muted)),
+    const SizedBox(height: 20),
+    const InfoCard(icon: Icons.language, title: 'مطابقة عالمية', body: 'سيتم عرض المطابقات وفق البلد واللغة والتفضيلات التي تختارها.'),
+    const SizedBox(height: 12),
+    FilledButton.icon(onPressed: () => _notice(context, 'قريباً', 'المطابقة الحقيقية تحتاج خادماً وموافقة المستخدم قبل بدء أي اتصال.'), icon: const Icon(Icons.favorite), label: const Text('ابدأ المطابقة التجريبية')),
+  ]);
+}
+
+class ChatsPage extends StatelessWidget {
+  const ChatsPage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: const [
+    SectionTitle('المحادثات'),
+    SizedBox(height: 10),
+    InfoCard(icon: Icons.mark_chat_unread_outlined, title: 'لا توجد محادثات بعد', body: 'عندما تبدأ محادثة مع شخص، ستظهر هنا. الرسائل الفعلية تحتاج إعداد تسجيل الدخول وقاعدة البيانات وسياسات الخصوصية.'),
+  ]);
+}
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
+    const Center(child: CircleAvatar(radius: 42, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: teal))),
+    const SizedBox(height: 12),
+    const Center(child: Text('ملفي الشخصي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
+    const Center(child: Text('أكمل بياناتك بعد تسجيل الدخول', style: TextStyle(color: muted))),
+    const SizedBox(height: 22),
+    const InfoCard(icon: Icons.account_circle_outlined, title: 'البيانات الشخصية', body: 'الاسم والصورة والبلد واللغة ونبذة التعريف.'),
+    const InfoCard(icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', body: 'واجهة المحفظة ستعرض الرصيد وسجل الحركات بعد بناء نظام معاملات آمن.'),
+    const InfoCard(icon: Icons.verified_user_outlined, title: 'الخصوصية والأمان', body: 'إعدادات الخصوصية والحظر والإبلاغ وإدارة الجلسات.'),
+  ]);
+}
+
+class SectionTitle extends StatelessWidget {
+  final String text;
+  const SectionTitle(this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold));
+}
+
+class FeatureTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  const FeatureTile({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Card(color: panel, child: ListTile(
+    onTap: onTap, leading: CircleAvatar(backgroundColor: teal.withValues(alpha: .12), child: Icon(icon, color: teal)),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+    subtitle: Text(subtitle, style: const TextStyle(color: muted)),
+    trailing: const Icon(Icons.chevron_left, color: teal),
+  ));
+}
+
+class InfoCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  const InfoCard({super.key, required this.icon, required this.title, required this.body});
+  @override
+  Widget build(BuildContext context) => Card(
+    color: panel,
+    child: Padding(padding: const EdgeInsets.all(16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(icon, color: teal, size: 25), const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 5), Text(body, style: const TextStyle(color: muted, height: 1.5)),
+      ])),
+    ])),
+  );
+}
+
+void _notice(BuildContext context, String title, String body) {
+  showDialog<void>(context: context, builder: (context) => AlertDialog(
+    backgroundColor: panel, title: Text(title), content: Text(body),
+    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))],
+  ));
+}
+
+void _agencyDialog(BuildContext context) {
+  final name = TextEditingController();
+  final country = TextEditingController();
+  showDialog<void>(context: context, builder: (context) => AlertDialog(
+    backgroundColor: panel,
+    title: const Text('طلب إنشاء وكالة'),
+    content: Column(mainAxisSize: MainAxisSize.min, children: [
+      TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الوكالة')),
+      TextField(controller: country, decoration: const InputDecoration(labelText: 'الدولة')),
+      const SizedBox(height: 8),
+      const Text('إنشاء الوكالة يتطلب موافقة الإدارة. لا يتم تفعيل أي وكالة تلقائياً.', style: TextStyle(color: muted)),
+    ]),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+      FilledButton(onPressed: () {
+        Navigator.pop(context);
+        _notice(context, 'الطلب غير مرسل', 'هذه واجهة تجريبية فقط. لن يتم إرسال الطلب حتى ربط حساب المستخدم وخدمة الوكالات بالخادم.');
+      }, child: const Text('متابعة')),
+    ],
+  ));
+}
