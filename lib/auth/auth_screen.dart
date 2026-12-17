@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const Color authInk = Color(0xFF071014);
 const Color authPanel = Color(0xFF101E23);
 const Color authTeal = Color(0xFF27D7C2);
+const Color authGold = Color(0xFFD8B765);
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -67,12 +68,13 @@ class _AuthScreenState extends State<AuthScreen> {
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.blur_on_rounded, color: authTeal, size: 64),
+          const Icon(Icons.blur_on_rounded, color: authGold, size: 68),
           const SizedBox(height: 10),
-          const Text('LUMORA', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, letterSpacing: 3)),
+          const Text('LUMORA', textAlign: TextAlign.center, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 3, color: authGold)),
           const SizedBox(height: 8),
           Text(isRegister ? 'أنشئ حسابك وابدأ التواصل حول العالم' : 'مرحباً بعودتك إلى لومورا', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 30),
+          Container(height: 1, margin: const EdgeInsets.only(bottom: 22), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, authGold.withValues(alpha: .65), authTeal.withValues(alpha: .65), Colors.transparent]))),
           if (isRegister) TextField(controller: displayName, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'الاسم الظاهر', prefixIcon: Icon(Icons.person_outline))),
           if (isRegister) const SizedBox(height: 12),
           TextField(controller: email, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'البريد الإلكتروني', prefixIcon: Icon(Icons.email_outlined))),
@@ -82,7 +84,8 @@ class _AuthScreenState extends State<AuthScreen> {
           if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(error!, style: const TextStyle(color: Color(0xFFFFB4AB)))),
           FilledButton(
             onPressed: busy ? null : submit,
-            child: Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text(busy ? 'يرجى الانتظار...' : isRegister ? 'إنشاء حساب' : 'تسجيل الدخول')),
+            style: FilledButton.styleFrom(backgroundColor: authTeal, foregroundColor: authInk, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+            child: Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(busy ? 'يرجى الانتظار...' : isRegister ? 'إنشاء حساب' : 'تسجيل الدخول', style: const TextStyle(fontWeight: FontWeight.bold))),
           ),
           TextButton(
             onPressed: busy ? null : () => setState(() { isRegister = !isRegister; error = null; }),
