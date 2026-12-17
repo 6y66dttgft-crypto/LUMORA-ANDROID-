@@ -69,7 +69,7 @@ class BackendSetupPage extends StatelessWidget {
           Text('واجهة التطبيق جاهزة، لكن يجب ربط مشروع Supabase أولاً لتفعيل التسجيل والحسابات.',
             textAlign: TextAlign.center, style: TextStyle(color: muted, height: 1.6)),
           SizedBox(height: 18),
-          Text('شغّل التطبيق مع SUPABASE_URL و SUPABASE_ANON_KEY باستخدام --dart-define. لا تضع service_role key داخل التطبيق.',
+          Text('شغّل التطبيق مع SUPABASE_URL و SUPABASE_PUBLISHABLE_KEY باستخدام --dart-define. لا تضع service_role key داخل التطبيق.',
             textAlign: TextAlign.center, style: TextStyle(color: teal, height: 1.6)),
         ],
       )),
