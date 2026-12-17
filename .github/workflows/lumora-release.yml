@@ -2,6 +2,9 @@ name: LUMORA Signed Release APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/lumora-foundation
 
 permissions:
   contents: read
