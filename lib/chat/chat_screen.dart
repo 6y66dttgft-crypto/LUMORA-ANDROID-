@@ -132,9 +132,11 @@ class _PeopleDiscoveryPageState extends State<PeopleDiscoveryPage> {
     } on PostgrestException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر بدء المحادثة. تحقق من إعداد قاعدة البيانات.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذر بدء المحادثة. تحقق من إعداد قاعدة البيانات.')),
+        );
+      }
     }
   }
 
