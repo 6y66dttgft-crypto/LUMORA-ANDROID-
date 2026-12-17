@@ -22,10 +22,27 @@ as $$
   select exists(select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
 
+create or replace function public.prevent_lumora_role_escalation()
+returns trigger language plpgsql
+set search_path = public
+as $
+begin
+  if new.role is distinct from old.role and not public.is_lumora_admin() then
+    raise exception 'Only a LUMORA administrator can change account roles';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_lumora_profile_role on public.profiles;
+create trigger protect_lumora_profile_role
+before update on public.profiles
+for each row execute procedure public.prevent_lumora_role_escalation();
+
 create or replace function public.handle_new_lumora_user()
 returns trigger language plpgsql security definer
 set search_path = public
-as $$
+as $
 begin
   insert into public.profiles(id, display_name)
   values (new.id, coalesce(nullif(new.raw_user_meta_data->>'display_name',''), 'عضو لومورا'))
@@ -191,7 +208,6 @@ for select to authenticated using (
 create policy "creator add conversation members" on public.conversation_members
 for insert to authenticated with check (
   exists(select 1 from public.conversations c where c.id = conversation_id and c.created_by = auth.uid())
-  or user_id = auth.uid()
 );
 create policy "members read messages" on public.messages
 for select to authenticated using (
