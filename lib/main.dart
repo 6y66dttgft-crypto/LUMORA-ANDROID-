@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth/auth_screen.dart';
 import 'services/lumora_backend.dart';
+import 'chat/chat_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -156,25 +157,13 @@ class DiscoverPage extends StatelessWidget {
 class MatchesPage extends StatelessWidget {
   const MatchesPage({super.key});
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
-    const SectionTitle('اكتشف أشخاصاً جدد'),
-    const SizedBox(height: 8),
-    const Text('اختر البلد واللغة لاحقاً عند ربط إعدادات البحث بحسابك.', style: TextStyle(color: muted)),
-    const SizedBox(height: 20),
-    const InfoCard(icon: Icons.language, title: 'مطابقة عالمية', body: 'سيتم عرض المطابقات وفق البلد واللغة والتفضيلات التي تختارها.'),
-    const SizedBox(height: 12),
-    FilledButton.icon(onPressed: () => _notice(context, 'قريباً', 'المطابقة الحقيقية تحتاج خادماً وموافقة المستخدم قبل بدء أي اتصال.'), icon: const Icon(Icons.favorite), label: const Text('ابدأ المطابقة التجريبية')),
-  ]);
+  Widget build(BuildContext context) => const PeopleDiscoveryPage();
 }
 
 class ChatsPage extends StatelessWidget {
   const ChatsPage({super.key});
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: const [
-    SectionTitle('المحادثات'),
-    SizedBox(height: 10),
-    InfoCard(icon: Icons.mark_chat_unread_outlined, title: 'لا توجد محادثات بعد', body: 'عندما تبدأ محادثة مع شخص، ستظهر هنا. الرسائل الفعلية تحتاج إعداد تسجيل الدخول وقاعدة البيانات وسياسات الخصوصية.'),
-  ]);
+  Widget build(BuildContext context) => const ConversationListPage();
 }
 
 class ProfilePage extends StatelessWidget {
