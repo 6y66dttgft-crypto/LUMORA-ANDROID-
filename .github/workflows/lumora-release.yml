@@ -78,13 +78,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.LUMORA_KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.LUMORA_KEY_ALIAS }}
         run: |
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/lumora-upload.jks
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/lumora-upload.p12
           test -s android/app/lumora-upload.jks
           cat > android/key.properties <<EOF
           storePassword=$STORE_PASSWORD
           keyPassword=$KEY_PASSWORD
           keyAlias=$KEY_ALIAS
-          storeFile=lumora-upload.jks
+          storeFile=lumora-upload.p12
           EOF
           python3 - <<'PY'
           from pathlib import Path
@@ -111,6 +111,7 @@ jobs:
                       keyAlias = keystoreProperties["keyAlias"] as String
                       keyPassword = keystoreProperties["keyPassword"] as String
                       storeFile = file(keystoreProperties["storeFile"] as String)
+                      storeType = "pkcs12"
                       storePassword = keystoreProperties["storePassword"] as String
                   }
               }
