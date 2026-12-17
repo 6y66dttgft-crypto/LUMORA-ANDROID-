@@ -4,6 +4,8 @@ import 'auth/auth_screen.dart';
 import 'services/lumora_backend.dart';
 import 'chat/chat_screen.dart';
 import 'verification/verification_page.dart';
+import 'calls/call_history_page.dart';
+import 'vip/vip_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -92,7 +94,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int tab = 0;
-  final pages = const [DiscoverPage(), MatchesPage(), ChatsPage(), ProfilePage()];
+  final pages = const [DiscoverPage(), MatchesPage(), ChatsPage(), CallHistoryPage(), ProfilePage()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -118,6 +120,7 @@ class _MainShellState extends State<MainShell> {
           NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'اكتشف'),
           NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'مطابقة'),
           NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'المحادثات'),
+          NavigationDestination(icon: Icon(Icons.call_outlined), selectedIcon: Icon(Icons.call), label: 'المكالمات'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
         ],
       ),
@@ -183,6 +186,16 @@ class ProfilePage extends StatelessWidget {
     const SizedBox(height: 22),
     const InfoCard(icon: Icons.account_circle_outlined, title: 'البيانات الشخصية', body: 'الاسم والصورة والبلد واللغة ونبذة التعريف.'),
     const InfoCard(icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', body: 'واجهة المحفظة ستعرض الرصيد وسجل الحركات بعد بناء نظام معاملات آمن.'),
+    Card(
+      color: panel,
+      child: ListTile(
+        leading: const CircleAvatar(backgroundColor: Color(0x334A3A1D), child: Icon(Icons.diamond_outlined, color: gold)),
+        title: const Text('عضوية VIP المتحركة', style: TextStyle(fontWeight: FontWeight.bold, color: gold)),
+        subtitle: const Text('20 مستوى + العضوية اللامحدودة', style: TextStyle(color: muted)),
+        trailing: const Icon(Icons.chevron_left, color: teal),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VipPage())),
+      ),
+    ),
     Card(
       color: panel,
       child: ListTile(
