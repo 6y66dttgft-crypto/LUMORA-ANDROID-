@@ -79,7 +79,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.LUMORA_KEY_ALIAS }}
         run: |
           printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/lumora-upload.p12
-          test -s android/app/lumora-upload.jks
+          test -s android/app/lumora-upload.p12
           cat > android/key.properties <<EOF
           storePassword=$STORE_PASSWORD
           keyPassword=$KEY_PASSWORD
