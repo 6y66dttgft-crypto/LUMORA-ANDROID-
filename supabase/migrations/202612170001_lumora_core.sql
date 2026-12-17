@@ -182,6 +182,47 @@ as $
   );
 $;
 
+create or replace function public.create_lumora_direct_conversation(p_other_user uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  v_me uuid := auth.uid();
+  v_conversation uuid;
+begin
+  if v_me is null then raise exception 'Authentication required'; end if;
+  if p_other_user is null or p_other_user = v_me then raise exception 'Choose another user'; end if;
+  if not exists(select 1 from public.profiles where id = p_other_user) then raise exception 'User not found'; end if;
+  if exists(
+    select 1 from public.user_blocks
+    where (blocker_id = v_me and blocked_id = p_other_user)
+       or (blocker_id = p_other_user and blocked_id = v_me)
+  ) then raise exception 'Messaging is unavailable for this user'; end if;
+
+  select c.id into v_conversation
+  from public.conversations c
+  join public.conversation_members cm on cm.conversation_id = c.id
+  where c.kind = 'direct'
+  group by c.id
+  having count(*) = 2
+     and count(*) filter (where cm.user_id in (v_me, p_other_user)) = 2
+  limit 1;
+
+  if v_conversation is null then
+    insert into public.conversations(kind, created_by)
+    values ('direct', v_me)
+    returning id into v_conversation;
+    insert into public.conversation_members(conversation_id, user_id)
+    values (v_conversation, v_me), (v_conversation, p_other_user);
+  end if;
+  return v_conversation;
+end;
+$;
+
+grant execute on function public.create_lumora_direct_conversation(uuid) to authenticated;
+
 -- Provision a zero-balance wallet for every newly created profile.
 create or replace function public.create_lumora_wallet()
 returns trigger language plpgsql security definer
