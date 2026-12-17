@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const Color chatInk = Color(0xFF071014);
 const Color chatPanel = Color(0xFF101E23);
 const Color chatTeal = Color(0xFF27D7C2);
+const Color chatGold = Color(0xFFD8B765);
 const Color chatMuted = Color(0xFF9CB1B5);
 
 class ConversationListPage extends StatefulWidget {
@@ -77,10 +78,10 @@ class _ConversationListPageState extends State<ConversationListPage> {
             final data = Map<String, dynamic>.from(conversation);
             final title = (data['title'] as String?) ?? 'محادثة لومورا';
             return ListTile(
-              leading: const CircleAvatar(backgroundColor: chatPanel, child: Icon(Icons.person_outline, color: chatTeal)),
+              leading: const CircleAvatar(backgroundColor: chatPanel, child: Icon(Icons.person_outline, color: chatGold)),
               title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: const Text('افتح المحادثة', style: TextStyle(color: chatMuted)),
-              trailing: const Icon(Icons.chevron_left, color: chatTeal),
+              trailing: const Icon(Icons.chevron_left, color: chatGold),
               onTap: () => Navigator.push(context, MaterialPageRoute(
                 builder: (_) => ChatRoomPage(conversationId: data['id'] as String, title: title),
               )),
@@ -164,7 +165,7 @@ class _PeopleDiscoveryPageState extends State<PeopleDiscoveryPage> {
           final name = (person['display_name'] as String?) ?? 'عضو لومورا';
           final country = (person['country_code'] as String?) ?? 'دولي';
           return ListTile(
-            leading: const CircleAvatar(backgroundColor: chatPanel, child: Icon(Icons.person, color: chatTeal)),
+            leading: const CircleAvatar(backgroundColor: chatPanel, child: Icon(Icons.person, color: chatGold)),
             title: Text(name),
             subtitle: Text(country, style: const TextStyle(color: chatMuted)),
             trailing: IconButton(
@@ -256,6 +257,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       color: mine ? const Color(0xFF124C49) : chatPanel,
+                      border: Border.all(color: (mine ? chatTeal : chatGold).withValues(alpha: .22)),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(message['body'] as String),
