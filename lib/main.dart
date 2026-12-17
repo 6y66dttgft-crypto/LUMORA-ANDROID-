@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'auth/auth_screen.dart';
+import 'services/lumora_backend.dart';
 
-void main() => runApp(const LumoraApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LumoraBackend.initialize();
+  runApp(const LumoraApp());
+}
 
 const Color ink = Color(0xFF071014);
 const Color panel = Color(0xFF101E23);
@@ -22,9 +29,52 @@ class LumoraApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Arial',
       ),
-      home: const Directionality(textDirection: TextDirection.rtl, child: MainShell()),
+      home: const Directionality(textDirection: TextDirection.rtl, child: AppGate()),
     );
   }
+}
+
+
+class AppGate extends StatelessWidget {
+  const AppGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!LumoraBackend.isConfigured) return const BackendSetupPage();
+    return StreamBuilder<AuthState>(
+      stream: Supabase.instance.client.auth.onAuthStateChange,
+      builder: (context, snapshot) {
+        final session = Supabase.instance.client.auth.currentSession;
+        return session == null ? const AuthScreen() : const MainShell();
+      },
+    );
+  }
+}
+
+class BackendSetupPage extends StatelessWidget {
+  const BackendSetupPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: ink,
+    body: SafeArea(child: Center(child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: const [
+          Icon(Icons.blur_on_rounded, color: teal, size: 64),
+          SizedBox(height: 16),
+          Text('لومورا LUMORA', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          SizedBox(height: 12),
+          Text('واجهة التطبيق جاهزة، لكن يجب ربط مشروع Supabase أولاً لتفعيل التسجيل والحسابات.',
+            textAlign: TextAlign.center, style: TextStyle(color: muted, height: 1.6)),
+          SizedBox(height: 18),
+          Text('شغّل التطبيق مع SUPABASE_URL و SUPABASE_ANON_KEY باستخدام --dart-define. لا تضع service_role key داخل التطبيق.',
+            textAlign: TextAlign.center, style: TextStyle(color: teal, height: 1.6)),
+        ],
+      )),
+    ))),
+  );
 }
 
 class MainShell extends StatefulWidget {
@@ -139,6 +189,12 @@ class ProfilePage extends StatelessWidget {
     const InfoCard(icon: Icons.account_circle_outlined, title: 'البيانات الشخصية', body: 'الاسم والصورة والبلد واللغة ونبذة التعريف.'),
     const InfoCard(icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', body: 'واجهة المحفظة ستعرض الرصيد وسجل الحركات بعد بناء نظام معاملات آمن.'),
     const InfoCard(icon: Icons.verified_user_outlined, title: 'الخصوصية والأمان', body: 'إعدادات الخصوصية والحظر والإبلاغ وإدارة الجلسات.'),
+    const SizedBox(height: 12),
+    FilledButton.icon(
+      onPressed: () async => Supabase.instance.client.auth.signOut(),
+      icon: const Icon(Icons.logout),
+      label: const Text('تسجيل الخروج'),
+    ),
   ]);
 }
 
