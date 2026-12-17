@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth/auth_screen.dart';
 import 'services/lumora_backend.dart';
 import 'chat/chat_screen.dart';
+import 'verification/verification_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -182,7 +183,17 @@ class ProfilePage extends StatelessWidget {
     const SizedBox(height: 22),
     const InfoCard(icon: Icons.account_circle_outlined, title: 'البيانات الشخصية', body: 'الاسم والصورة والبلد واللغة ونبذة التعريف.'),
     const InfoCard(icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', body: 'واجهة المحفظة ستعرض الرصيد وسجل الحركات بعد بناء نظام معاملات آمن.'),
-    const InfoCard(icon: Icons.verified_user_outlined, title: 'الخصوصية والأمان', body: 'إعدادات الخصوصية والحظر والإبلاغ وإدارة الجلسات.'),
+    Card(
+      color: panel,
+      child: ListTile(
+        leading: const CircleAvatar(backgroundColor: Color(0x2237D7C2), child: Icon(Icons.verified_user_outlined, color: teal)),
+        title: const Text('التحقق من الهوية', style: TextStyle(fontWeight: FontWeight.bold)),
+        subtitle: const Text('سيلفي مباشر وفحص الحيوية لحماية الحسابات', style: TextStyle(color: muted)),
+        trailing: const Icon(Icons.chevron_left, color: gold),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VerificationPage())),
+      ),
+    ),
+    const InfoCard(icon: Icons.lock_outline, title: 'الخصوصية والأمان', body: 'إعدادات الخصوصية والحظر والإبلاغ وإدارة الجلسات.'),
     const SizedBox(height: 12),
     FilledButton.icon(
       onPressed: () async => Supabase.instance.client.auth.signOut(),
