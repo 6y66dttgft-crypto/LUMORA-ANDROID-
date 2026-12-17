@@ -269,7 +269,7 @@ void _agencyDialog(BuildContext context) {
           }
           try {
             final user = Supabase.instance.client.auth.currentUser;
-            if (user == null) throw const AuthException('يجب تسجيل الدخول أولاً.');
+            if (user == null) throw AuthException('يجب تسجيل الدخول أولاً.');
             await Supabase.instance.client.from('agency_applications').insert({
               'applicant_id': user.id,
               'agency_name': agencyName,
