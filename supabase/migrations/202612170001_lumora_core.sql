@@ -25,14 +25,14 @@ $$;
 create or replace function public.prevent_lumora_role_escalation()
 returns trigger language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if new.role is distinct from old.role and not public.is_lumora_admin() then
     raise exception 'Only a LUMORA administrator can change account roles';
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists protect_lumora_profile_role on public.profiles;
 create trigger protect_lumora_profile_role
@@ -42,7 +42,7 @@ for each row execute procedure public.prevent_lumora_role_escalation();
 create or replace function public.handle_new_lumora_user()
 returns trigger language plpgsql security definer
 set search_path = public
-as $
+as $$
 begin
   insert into public.profiles(id, display_name)
   values (new.id, coalesce(nullif(new.raw_user_meta_data->>'display_name',''), 'عضو لومورا'))
@@ -165,29 +165,29 @@ create table if not exists public.match_preferences (
 create or replace function public.is_lumora_conversation_member(p_conversation_id uuid)
 returns boolean language sql stable security definer
 set search_path = public
-as $
+as $$
   select exists(
     select 1 from public.conversation_members
     where conversation_id = p_conversation_id and user_id = auth.uid()
   );
-$;
+$$;
 
 create or replace function public.is_lumora_conversation_creator(p_conversation_id uuid)
 returns boolean language sql stable security definer
 set search_path = public
-as $
+as $$
   select exists(
     select 1 from public.conversations
     where id = p_conversation_id and created_by = auth.uid()
   );
-$;
+$$;
 
 create or replace function public.create_lumora_direct_conversation(p_other_user uuid)
 returns uuid
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 declare
   v_me uuid := auth.uid();
   v_conversation uuid;
@@ -219,7 +219,7 @@ begin
   end if;
   return v_conversation;
 end;
-$;
+$$;
 
 grant execute on function public.create_lumora_direct_conversation(uuid) to authenticated;
 
