@@ -353,7 +353,7 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
   void initState() { super.initState(); _data = _load(); }
   Future<Map<String, List<Map<String, dynamic>>>> _load() async {
     final db = Supabase.instance.client;
-    final requests = await db.from('verification_requests').select('id,user_id,status,method,created_at').order('created_at', ascending: false).limit(100);
+    final requests = await db.from('verification_requests').select('id,user_id,status,method,evidence_path,created_at').order('created_at', ascending: false).limit(100);
     final reports = await db.from('user_reports').select('id,reporter_id,reported_user_id,reason,status,created_at').order('created_at', ascending: false).limit(100);
     return {'verification': requests.map((e) => Map<String,dynamic>.from(e)).toList(), 'reports': reports.map((e) => Map<String,dynamic>.from(e)).toList()};
   }
@@ -366,6 +366,21 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
       if (mounted) setState(() => _data = _load());
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث الحالة.')));
     } catch(e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر التحديث: $e'))); }
+  }
+
+  Future<void> _showEvidence(String path) async {
+    try {
+      final url = await Supabase.instance.client.storage.from('lumora-verification').createSignedUrl(path, 90);
+      if (!mounted) return;
+      await showDialog<void>(context: context, builder: (ctx) => AlertDialog(
+        backgroundColor: _panel,
+        title: const Text('صورة التحقق الخاصة'),
+        content: Image.network(url, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const Text('تعذر عرض الصورة.')),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
+      ));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر فتح صورة التحقق: $e')));
+    }
   }
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -380,7 +395,10 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
           for(final r in data['verification']!) Card(color:_panel,child:ListTile(
             title:Text('طلب ${(r['user_id'] as String).substring(0,8)}'),
             subtitle:Text('الحالة: ${r['status']} • ${r['method']}'),
-            trailing:PopupMenuButton<String>(onSelected:(v)=>_review('verification_requests',r['id'] as String,v),itemBuilder:(_)=>const [PopupMenuItem(value:'in_review',child:Text('قيد المراجعة')),PopupMenuItem(value:'verified',child:Text('تأكيد التحقق')),PopupMenuItem(value:'rejected',child:Text('رفض'))]),
+            trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
+              if(r['evidence_path']!=null) IconButton(tooltip:'عرض صورة التحقق',onPressed:()=>_showEvidence(r['evidence_path'] as String),icon:const Icon(Icons.image_outlined,color:_teal)),
+              PopupMenuButton<String>(onSelected:(v)=>_review('verification_requests',r['id'] as String,v),itemBuilder:(_)=>const [PopupMenuItem(value:'in_review',child:Text('قيد المراجعة')),PopupMenuItem(value:'verified',child:Text('تأكيد التحقق')),PopupMenuItem(value:'rejected',child:Text('رفض'))]),
+            ]),
           )),
           const SizedBox(height:18),
           const Text('البلاغات',style:TextStyle(fontSize:20,fontWeight:FontWeight.bold,color:_gold)),
