@@ -35,11 +35,19 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           strings = Path("android/app/src/main/res/values/strings.xml")
-          root = ET.parse(strings)
-          for item in root.getroot().findall("string"):
-              if item.attrib.get("name") == "app_name":
-                  item.text = "LUMORA ROYALE"
-          root.write(strings, encoding="utf-8", xml_declaration=True)
+          strings.parent.mkdir(parents=True, exist_ok=True)
+          if strings.exists():
+              try:
+                  root = ET.parse(strings).getroot()
+              except ET.ParseError as exc:
+                  raise SystemExit(f"Invalid Android strings.xml: {exc}")
+          else:
+              root = ET.Element("resources")
+          app_name = root.find("./string[@name='app_name']")
+          if app_name is None:
+              app_name = ET.SubElement(root, "string", {"name": "app_name"})
+          app_name.text = "LUMORA ROYALE"
+          ET.ElementTree(root).write(strings, encoding="utf-8", xml_declaration=True)
           PY
           for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $spec
