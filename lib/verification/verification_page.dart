@@ -135,7 +135,7 @@ class _VerificationPageState extends State<VerificationPage> {
                       Text('إثبات أنك شخص حقيقي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                       SizedBox(height: 8),
                       Text(
-                        'تحقق بالسيلفي المباشر مع فحص الحيوية، وليس بصورة محفوظة من المعرض.',
+                        'ارفع صورة واضحة لهويتك أو صورة شخصية، وسيقوم فريق لومورا بمراجعتها يدوياً.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: _muted, height: 1.6),
                       ),
@@ -147,10 +147,10 @@ class _VerificationPageState extends State<VerificationPage> {
                     child: const Padding(
                       padding: EdgeInsets.all(16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        _PrivacyPoint(icon: Icons.camera_alt_outlined, text: 'سيُطلب إذن الكاميرا فقط عند بدء الفحص المباشر.'),
+                        _PrivacyPoint(icon: Icons.camera_alt_outlined, text: 'ستختار الصورة بنفسك من المعرض قبل إرسال طلب التحقق.'),
                         _PrivacyPoint(icon: Icons.lock_outline, text: 'لا تُعرض صور التحقق على الملف الشخصي أو للمستخدمين.'),
-                        _PrivacyPoint(icon: Icons.cloud_off_outlined, text: 'هذه المرحلة لا ترفع صورة أو بيانات حيوية إلى الخادم.'),
-                        _PrivacyPoint(icon: Icons.verified_user_outlined, text: 'لن تظهر شارة التوثيق قبل نجاح فحص حيوية حقيقي.'),
+                        _PrivacyPoint(icon: Icons.cloud_off_outlined, text: 'تُرفع الصورة إلى مساحة خاصة ولا تظهر للأعضاء.'),
+                        _PrivacyPoint(icon: Icons.verified_user_outlined, text: 'لن تظهر شارة التوثيق قبل موافقة الإدارة بعد المراجعة.'),
                       ]),
                     ),
                   ),
@@ -176,7 +176,7 @@ class _VerificationPageState extends State<VerificationPage> {
                     onChanged: hasOpenRequest ? null : (value) => setState(() => _consent = value ?? false),
                     activeColor: _teal,
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('أوافق على بدء التحقق بالسيلفي المباشر عند تفعيل مزوّد فحص الحيوية، وأفهم طريقة معالجة البيانات قبل إرسالها.'),
+                    title: const Text('أوافق على إرسال صورة هويتي أو صورتي الشخصية إلى مساحة لومورا الخاصة لمراجعتها يدوياً، وأفهم أن الإدارة ستطّلع عليها لغرض التحقق فقط.'),
                     controlAffinity: ListTileControlAffinity.leading,
                   ),
                   const SizedBox(height: 12),
