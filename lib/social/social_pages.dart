@@ -394,7 +394,7 @@ class _AdminConsolePageState extends State<AdminConsolePage> {
           for(final r in data['verification']!) Card(color:_panel,child:ListTile(
             title:Text('طلب ${(r['user_id'] as String).substring(0,8)}'),
             subtitle:Text('الحالة: ${r['status']} • ${r['method']}'),
-            trailing:Wrap(mainAxisSize:MainAxisSize.min,children:[
+            trailing:Row(mainAxisSize:MainAxisSize.min,children:[
               if(r['evidence_path']!=null) IconButton(tooltip:'عرض صورة التحقق',onPressed:()=>_showEvidence(r['evidence_path'] as String),icon:const Icon(Icons.image_outlined,color:_teal)),
               PopupMenuButton<String>(onSelected:(v)=>_review('verification_requests',r['id'] as String,v),itemBuilder:(_)=>const [PopupMenuItem(value:'in_review',child:Text('قيد المراجعة')),PopupMenuItem(value:'verified',child:Text('تأكيد التحقق')),PopupMenuItem(value:'rejected',child:Text('رفض'))]),
             ]),
