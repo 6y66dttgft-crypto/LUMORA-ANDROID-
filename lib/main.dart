@@ -7,6 +7,7 @@ import 'verification/verification_page.dart';
 import 'calls/call_history_page.dart';
 import 'vip/vip_page.dart';
 import 'widgets/lumora_brand_mark.dart';
+import 'social/social_pages.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,48 +23,39 @@ const Color muted = Color(0xFF9CB1B5);
 
 class LumoraApp extends StatelessWidget {
   const LumoraApp({super.key});
-
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'LUMORA ROYALE',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: ink,
-        colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.dark).copyWith(secondary: gold, surface: panel),
-        appBarTheme: const AppBarTheme(foregroundColor: Colors.white, elevation: 0, centerTitle: false),
-        cardTheme: CardThemeData(color: panel, elevation: 0, margin: const EdgeInsets.symmetric(vertical: 6)),
-        filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: teal, foregroundColor: ink, textStyle: const TextStyle(fontWeight: FontWeight.bold))),
-        inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: panel, labelStyle: const TextStyle(color: muted), prefixIconColor: teal, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: gold.withValues(alpha: .25))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: gold.withValues(alpha: .18))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: teal, width: 1.5))),
-        useMaterial3: true,
-        fontFamily: 'Arial',
-      ),
-      home: const Directionality(textDirection: TextDirection.rtl, child: AppGate()),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'LUMORA ROYALE',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: ink,
+      colorScheme: ColorScheme.fromSeed(seedColor: teal, brightness: Brightness.dark).copyWith(secondary: gold, surface: panel),
+      appBarTheme: const AppBarTheme(foregroundColor: Colors.white, elevation: 0, centerTitle: false),
+      cardTheme: CardThemeData(color: panel, elevation: 0, margin: const EdgeInsets.symmetric(vertical: 6)),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: teal, foregroundColor: ink, textStyle: const TextStyle(fontWeight: FontWeight.bold))),
+      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: panel, labelStyle: const TextStyle(color: muted), prefixIconColor: teal, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: gold.withValues(alpha: .25))), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: gold.withValues(alpha: .18))), focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: teal, width: 1.5))),
+      useMaterial3: true,
+      fontFamily: 'Arial',
+    ),
+    home: const Directionality(textDirection: TextDirection.rtl, child: AppGate()),
+  );
 }
-
 
 class AppGate extends StatelessWidget {
   const AppGate({super.key});
-
   @override
   Widget build(BuildContext context) {
     if (!LumoraBackend.isConfigured) return const BackendSetupPage();
     return StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
-      builder: (context, snapshot) {
-        final session = Supabase.instance.client.auth.currentSession;
-        return session == null ? const AuthScreen() : const MainShell();
-      },
+      builder: (context, snapshot) => Supabase.instance.client.auth.currentSession == null ? const AuthScreen() : const MainShell(),
     );
   }
 }
 
 class BackendSetupPage extends StatelessWidget {
   const BackendSetupPage({super.key});
-
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: ink,
@@ -76,11 +68,9 @@ class BackendSetupPage extends StatelessWidget {
           SizedBox(height: 16),
           Text('لومورا رويال  LUMORA ROYALE', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
           SizedBox(height: 12),
-          Text('واجهة التطبيق جاهزة، لكن يجب ربط مشروع Supabase أولاً لتفعيل التسجيل والحسابات.',
-            textAlign: TextAlign.center, style: TextStyle(color: muted, height: 1.6)),
+          Text('واجهة التطبيق جاهزة، لكن يجب ربط مشروع Supabase أولاً لتفعيل التسجيل والحسابات.', textAlign: TextAlign.center, style: TextStyle(color: muted, height: 1.6)),
           SizedBox(height: 18),
-          Text('شغّل التطبيق مع SUPABASE_URL و SUPABASE_PUBLISHABLE_KEY باستخدام --dart-define. لا تضع service_role key داخل التطبيق.',
-            textAlign: TextAlign.center, style: TextStyle(color: teal, height: 1.6)),
+          Text('شغّل التطبيق مع SUPABASE_URL و SUPABASE_PUBLISHABLE_KEY باستخدام --dart-define. لا تضع service_role key داخل التطبيق.', textAlign: TextAlign.center, style: TextStyle(color: teal, height: 1.6)),
         ],
       )),
     ))),
@@ -92,82 +82,29 @@ class MainShell extends StatefulWidget {
   @override
   State<MainShell> createState() => _MainShellState();
 }
-
 class _MainShellState extends State<MainShell> {
   int tab = 0;
-  final pages = const [DiscoverPage(), MatchesPage(), ChatsPage(), CallHistoryPage(), ProfilePage()];
+  final pages = const [SocialFeedPage(), MatchingPage(), ChatsPage(), CallHistoryPage(), ProfilePage()];
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: ink,
-        title: const Row(children: [
-          LumoraBrandMark(size: 34),
-          SizedBox(width: 8),
-          Text('LUMORA ROYALE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: gold)),
-        ]),
-        actions: [
-          IconButton(onPressed: () => _notice(context, 'الإشعارات', 'ستظهر إشعارات حسابك هنا بعد ربط الخادم.'), icon: const Icon(Icons.notifications_none)),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: SafeArea(child: pages[tab]),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: panel,
-        indicatorColor: gold.withValues(alpha: .20),
-        selectedIndex: tab,
-        onDestinationSelected: (value) => setState(() => tab = value),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.explore_outlined), selectedIcon: Icon(Icons.explore), label: 'اكتشف'),
-          NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'مطابقة'),
-          NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'المحادثات'),
-          NavigationDestination(icon: Icon(Icons.call_outlined), selectedIcon: Icon(Icons.call), label: 'المكالمات'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
-        ],
-      ),
-    );
-  }
-}
-
-class DiscoverPage extends StatelessWidget {
-  const DiscoverPage({super.key});
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(18),
-    children: [
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF173D3B), Color(0xFF102027), Color(0xFF17202A)]),
-          border: Border.all(color: gold.withValues(alpha: .42)),
-        ),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('تواصل بلا حدود', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
-          SizedBox(height: 8),
-          Text('اكتشف أشخاصاً وثقافات جديدة من حول العالم.', style: TextStyle(color: muted)),
-          SizedBox(height: 18),
-          Row(children: [Icon(Icons.public, color: gold), SizedBox(width: 8), Text('عالمي • آمن • بسيط', style: TextStyle(color: gold))]),
-        ]),
-      ),
-      const SizedBox(height: 22),
-      const SectionTitle('طرق التواصل'),
-      const SizedBox(height: 12),
-      FeatureTile(icon: Icons.video_call_outlined, title: 'مطابقة الفيديو', subtitle: 'ابدأ التعارف بمكالمة بعد تفعيل خدمة الفيديو.', onTap: () => _notice(context, 'مطابقة الفيديو', 'واجهة المطابقة جاهزة مبدئياً. يلزم ربط مزود مكالمات فيديو وخدمة المطابقة قبل تشغيل المكالمات الحقيقية.')),
-      FeatureTile(icon: Icons.chat_outlined, title: 'الدردشة', subtitle: 'تابع محادثاتك ورسائلك في مكان واحد.', onTap: () => _notice(context, 'الدردشة', 'افتح تبويب المحادثات لمعاينة الواجهة.')),
-      FeatureTile(icon: Icons.groups_outlined, title: 'الوكالات', subtitle: 'قدّم طلب إنشاء وكالة ليتم مراجعته من الإدارة.', onTap: () => _agencyDialog(context)),
-      const SizedBox(height: 18),
-      const SectionTitle('مجتمع لومورا'),
-      const SizedBox(height: 10),
-      const InfoCard(icon: Icons.shield_outlined, title: 'الأمان أولاً', body: 'لا تشارك معلوماتك الخاصة. أدوات الحظر والإبلاغ والإشراف يجب تفعيلها على الخادم قبل الإطلاق العام.'),
-    ],
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      backgroundColor: ink,
+      title: const Row(children: [LumoraBrandMark(size: 34), SizedBox(width: 8), Text('LUMORA ROYALE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: gold))]),
+      actions: [IconButton(onPressed: () => _notice(context, 'الإشعارات', 'سيتم عرض إشعارات التطابق والرسائل هنا عند تفعيل خدمة الإشعارات.'), icon: const Icon(Icons.notifications_none)), const SizedBox(width: 8)],
+    ),
+    body: SafeArea(child: pages[tab]),
+    bottomNavigationBar: NavigationBar(
+      backgroundColor: panel, indicatorColor: gold.withValues(alpha: .20),
+      selectedIndex: tab, onDestinationSelected: (value) => setState(() => tab = value),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.dynamic_feed_outlined), selectedIcon: Icon(Icons.dynamic_feed), label: 'المنشورات'),
+        NavigationDestination(icon: Icon(Icons.favorite_border), selectedIcon: Icon(Icons.favorite), label: 'مطابقة'),
+        NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat), label: 'الدردشة'),
+        NavigationDestination(icon: Icon(Icons.call_outlined), selectedIcon: Icon(Icons.call), label: 'المكالمات'),
+        NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
+      ],
+    ),
   );
-}
-
-class MatchesPage extends StatelessWidget {
-  const MatchesPage({super.key});
-  @override
-  Widget build(BuildContext context) => const PeopleDiscoveryPage();
 }
 
 class ChatsPage extends StatelessWidget {
@@ -176,137 +113,52 @@ class ChatsPage extends StatelessWidget {
   Widget build(BuildContext context) => const ConversationListPage();
 }
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
-    const Center(child: LumoraBrandMark(size: 88)),
-    const SizedBox(height: 12),
-    const Center(child: Text('ملفي الشخصي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
-    const Center(child: Text('أكمل بياناتك بعد تسجيل الدخول', style: TextStyle(color: muted))),
-    const SizedBox(height: 22),
-    const InfoCard(icon: Icons.account_circle_outlined, title: 'البيانات الشخصية', body: 'الاسم والصورة والبلد واللغة ونبذة التعريف.'),
-    const InfoCard(icon: Icons.account_balance_wallet_outlined, title: 'المحفظة', body: 'واجهة المحفظة ستعرض الرصيد وسجل الحركات بعد بناء نظام معاملات آمن.'),
-    Card(
-      color: panel,
-      child: ListTile(
-        leading: const CircleAvatar(backgroundColor: Color(0x334A3A1D), child: Icon(Icons.diamond_outlined, color: gold)),
-        title: const Text('عضوية VIP المتحركة', style: TextStyle(fontWeight: FontWeight.bold, color: gold)),
-        subtitle: const Text('20 مستوى + العضوية اللامحدودة', style: TextStyle(color: muted)),
-        trailing: const Icon(Icons.chevron_left, color: teal),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VipPage())),
-      ),
-    ),
-    Card(
-      color: panel,
-      child: ListTile(
-        leading: const CircleAvatar(backgroundColor: Color(0x2237D7C2), child: Icon(Icons.verified_user_outlined, color: teal)),
-        title: const Text('التحقق من الهوية', style: TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: const Text('سيلفي مباشر وفحص الحيوية لحماية الحسابات', style: TextStyle(color: muted)),
-        trailing: const Icon(Icons.chevron_left, color: gold),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VerificationPage())),
-      ),
-    ),
-    const InfoCard(icon: Icons.lock_outline, title: 'الخصوصية والأمان', body: 'إعدادات الخصوصية والحظر والإبلاغ وإدارة الجلسات.'),
-    const SizedBox(height: 12),
-    FilledButton.icon(
-      onPressed: () async => Supabase.instance.client.auth.signOut(),
-      icon: const Icon(Icons.logout),
-      label: const Text('تسجيل الخروج'),
-    ),
-  ]);
+  State<ProfilePage> createState() => _ProfilePageState();
 }
-
-class SectionTitle extends StatelessWidget {
-  final String text;
-  const SectionTitle(this.text, {super.key});
+class _ProfilePageState extends State<ProfilePage> {
+  late Future<Map<String,dynamic>?> _profile;
   @override
-  Widget build(BuildContext context) => Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold));
-}
-
-class FeatureTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  const FeatureTile({super.key, required this.icon, required this.title, required this.subtitle, required this.onTap});
+  void initState() { super.initState(); _profile = _load(); }
+  Future<Map<String,dynamic>?> _load() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return null;
+    return Supabase.instance.client.from('profiles').select('display_name,username,country_code,bio,avatar_url,role').eq('id',user.id).maybeSingle();
+  }
+  Future<void> _edit() async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => const ProfileEditorPage()));
+    if (mounted) setState(() => _profile = _load());
+  }
   @override
-  Widget build(BuildContext context) => Card(color: panel, child: ListTile(
-    onTap: onTap, leading: CircleAvatar(backgroundColor: gold.withValues(alpha: .12), child: Icon(icon, color: gold)),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-    subtitle: Text(subtitle, style: const TextStyle(color: muted)),
-    trailing: const Icon(Icons.chevron_left, color: teal),
-  ));
-}
-
-class InfoCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String body;
-  const InfoCard({super.key, required this.icon, required this.title, required this.body});
-  @override
-  Widget build(BuildContext context) => Card(
-    color: panel,
-    child: Padding(padding: const EdgeInsets.all(16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(icon, color: gold, size: 25), const SizedBox(width: 12),
-      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 5), Text(body, style: const TextStyle(color: muted, height: 1.5)),
-      ])),
-    ])),
+  Widget build(BuildContext context) => FutureBuilder<Map<String,dynamic>?>(
+    future: _profile,
+    builder: (context,s) {
+      final p=s.data;
+      final avatar=p?['avatar_url'] as String?;
+      final admin=p?['role']=='admin';
+      return ListView(padding: const EdgeInsets.all(18), children: [
+        Center(child: CircleAvatar(radius: 48, backgroundColor: panel, backgroundImage: avatar==null?null:NetworkImage(avatar), child: avatar==null?const Icon(Icons.person,size:48,color:gold):null)),
+        const SizedBox(height: 10),
+        Center(child: Text(p?['display_name']?.toString() ?? 'ملفي الشخصي',style:const TextStyle(fontSize:22,fontWeight:FontWeight.bold))),
+        if (p?['username'] != null) Center(child: Text('@${p!['username']}',style:const TextStyle(color:teal))),
+        if (p?['country_code'] != null) Center(child: Text(p!['country_code'].toString(),style:const TextStyle(color:muted))),
+        if ((p?['bio'] as String?)?.isNotEmpty==true) Padding(padding:const EdgeInsets.only(top:8),child:Text(p!['bio'] as String,textAlign:TextAlign.center,style:const TextStyle(color:muted))),
+        const SizedBox(height:18),
+        Card(color:panel,child:ListTile(leading:const Icon(Icons.edit,color:gold),title:const Text('تعديل الملف الشخصي'),subtitle:const Text('الاسم والصورة والبلد والنبذة'),trailing:const Icon(Icons.chevron_left),onTap:_edit)),
+        Card(color:panel,child:ListTile(leading:const Icon(Icons.post_add,color:teal),title:const Text('منشوراتي'),subtitle:const Text('إدارة منشوراتك من صفحة المجتمع'),onTap:()=>_notice(context,'منشوراتي','انتقل إلى تبويب المنشورات لرؤية منشورات المجتمع.'))),
+        Card(color:panel,child:ListTile(leading:const Icon(Icons.diamond_outlined,color:gold),title:const Text('عضوية VIP'),subtitle:const Text('20 مستوى + العضوية اللامحدودة'),trailing:const Icon(Icons.chevron_left),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const VipPage())))),
+        Card(color:panel,child:ListTile(leading:const Icon(Icons.verified_user_outlined,color:teal),title:const Text('التحقق من الهوية'),subtitle:const Text('إرسال طلب تحقق ومتابعة حالته'),trailing:const Icon(Icons.chevron_left),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const VerificationPage())))),
+        if (admin) Card(color:const Color(0xFF332A17),child:ListTile(leading:const Icon(Icons.admin_panel_settings,color:gold),title:const Text('لوحة الإدارة'),subtitle:const Text('مراجعة طلبات التحقق والبلاغات'),trailing:const Icon(Icons.chevron_left),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const AdminConsolePage())))),
+        const SizedBox(height:12),
+        FilledButton.icon(onPressed:()=>Supabase.instance.client.auth.signOut(),icon:const Icon(Icons.logout),label:const Text('تسجيل الخروج')),
+        if (s.hasError) Padding(padding:const EdgeInsets.all(8),child:Text('تعذر تحميل الملف الشخصي: ${s.error}',style:const TextStyle(color:Colors.orangeAccent))),
+      ]);
+    },
   );
 }
 
-void _notice(BuildContext context, String title, String body) {
-  showDialog<void>(context: context, builder: (context) => AlertDialog(
-    backgroundColor: panel, title: Text(title), content: Text(body),
-    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))],
-  ));
-}
-
-void _agencyDialog(BuildContext context) {
-  final name = TextEditingController();
-  final country = TextEditingController();
-  showDialog<void>(context: context, builder: (context) => AlertDialog(
-    backgroundColor: panel,
-    title: const Text('طلب إنشاء وكالة'),
-    content: Column(mainAxisSize: MainAxisSize.min, children: [
-      TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم الوكالة')),
-      TextField(controller: country, decoration: const InputDecoration(labelText: 'الدولة')),
-      const SizedBox(height: 8),
-      const Text('إنشاء الوكالة يتطلب موافقة الإدارة. لا يتم تفعيل أي وكالة تلقائياً.', style: TextStyle(color: muted)),
-    ]),
-    actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-      FilledButton(
-        onPressed: () async {
-          final agencyName = name.text.trim();
-          final countryCode = country.text.trim().toUpperCase();
-          if (agencyName.length < 2 || countryCode.length < 2 || countryCode.length > 3) {
-            _notice(context, 'بيانات غير مكتملة', 'أدخل اسم الوكالة ورمز الدولة مثل IQ.');
-            return;
-          }
-          try {
-            final user = Supabase.instance.client.auth.currentUser;
-            if (user == null) throw AuthException('يجب تسجيل الدخول أولاً.');
-            await Supabase.instance.client.from('agency_applications').insert({
-              'applicant_id': user.id,
-              'agency_name': agencyName,
-              'country_code': countryCode,
-            });
-            if (!context.mounted) return;
-            Navigator.pop(context);
-            _notice(context, 'تم إرسال الطلب', 'وصل طلب الوكالة إلى الإدارة بحالة قيد المراجعة. لن يتم إنشاء وكالة قبل موافقة الإدارة.');
-          } on PostgrestException catch (e) {
-            _notice(context, 'تعذر إرسال الطلب', e.message);
-          } on AuthException catch (e) {
-            _notice(context, 'تعذر إرسال الطلب', e.message);
-          } catch (_) {
-            _notice(context, 'تعذر إرسال الطلب', 'تحقق من اتصال الخادم وتطبيق ترحيل قاعدة البيانات أولاً.');
-          }
-        },
-        child: const Text('إرسال طلب الوكالة'),
-      ),
-    ],
-  ));
+void _notice(BuildContext context,String title,String body) {
+  showDialog<void>(context:context,builder:(ctx)=>AlertDialog(backgroundColor:panel,title:Text(title),content:Text(body),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('حسناً'))]));
 }
