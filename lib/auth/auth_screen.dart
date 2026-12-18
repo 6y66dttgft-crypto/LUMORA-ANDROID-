@@ -105,9 +105,9 @@ class _AuthScreenState extends State<AuthScreen> {
             const SizedBox(height: 6),
             const Center(child: LumoraBrandMark(size: 86)),
             const SizedBox(height: 9),
-            const Text('LUMORA', textAlign: TextAlign.center, style: TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: 4, color: authGold)),
+            const Text('LUMORA ROYALE', textAlign: TextAlign.center, style: TextStyle(fontSize: 31, fontWeight: FontWeight.w900, letterSpacing: 4, color: authGold)),
             const SizedBox(height: 5),
-            const Text('عالمك أقرب… وتواصلك بلا حدود', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13)),
+            const Text('حضور ملكي… وتواصل بلا حدود', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 13)),
             const SizedBox(height: 25),
             Container(
               padding: const EdgeInsets.all(19),
