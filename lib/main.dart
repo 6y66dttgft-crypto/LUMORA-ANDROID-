@@ -6,6 +6,7 @@ import 'chat/chat_screen.dart';
 import 'verification/verification_page.dart';
 import 'calls/call_history_page.dart';
 import 'vip/vip_page.dart';
+import 'widgets/lumora_brand_mark.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,7 +72,7 @@ class BackendSetupPage extends StatelessWidget {
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 460), child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: const [
-          Icon(Icons.blur_on_rounded, color: teal, size: 64),
+          LumoraBrandMark(size: 92),
           SizedBox(height: 16),
           Text('لومورا LUMORA', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
           SizedBox(height: 12),
@@ -101,7 +102,7 @@ class _MainShellState extends State<MainShell> {
       appBar: AppBar(
         backgroundColor: ink,
         title: const Row(children: [
-          Icon(Icons.blur_on_rounded, color: gold, size: 28),
+          LumoraBrandMark(size: 34),
           SizedBox(width: 8),
           Text('LUMORA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: gold)),
         ]),
@@ -179,7 +180,7 @@ class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
-    const Center(child: CircleAvatar(radius: 42, backgroundColor: panel, child: Icon(Icons.person, size: 42, color: gold))),
+    const Center(child: LumoraBrandMark(size: 88)),
     const SizedBox(height: 12),
     const Center(child: Text('ملفي الشخصي', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
     const Center(child: Text('أكمل بياناتك بعد تسجيل الدخول', style: TextStyle(color: muted))),
