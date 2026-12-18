@@ -97,7 +97,6 @@ class _VerificationPageState extends State<VerificationPage> {
     switch (status) {
       case 'awaiting_liveness': return 'بانتظار فحص الحيوية';
       case 'in_review': return 'قيد المراجعة';
-      case 'in_review': return 'قيد المراجعة';
       case 'verified': return 'تم التحقق';
       case 'rejected': return 'لم ينجح التحقق';
       case 'expired': return 'انتهت صلاحية الطلب';
