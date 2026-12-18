@@ -94,6 +94,28 @@ class _AuthScreenState extends State<AuthScreen> {
           Text(isRegister ? 'أنشئ حسابك وابدأ التواصل حول العالم' : 'مرحباً بعودتك إلى لومورا', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 30),
           Container(height: 1, margin: const EdgeInsets.only(bottom: 22), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, authGold.withValues(alpha: .65), authTeal.withValues(alpha: .65), Colors.transparent]))),
+          FilledButton.icon(
+            onPressed: busy ? null : signInWithGoogle,
+            icon: const Text('G', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF4285F4))),
+            label: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Text('الدخول مباشرة باستخدام Google', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            style: FilledButton.styleFrom(
+              backgroundColor: authGold,
+              foregroundColor: authInk,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: Row(children: [
+              Expanded(child: Divider(color: Colors.white24)),
+              Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('أو البريد الإلكتروني', style: TextStyle(color: Colors.white54))),
+              Expanded(child: Divider(color: Colors.white24)),
+            ]),
+          ),
           if (isRegister) TextField(controller: displayName, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'الاسم الظاهر', prefixIcon: Icon(Icons.person_outline))),
           if (isRegister) const SizedBox(height: 12),
           TextField(controller: email, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'البريد الإلكتروني', prefixIcon: Icon(Icons.email_outlined))),
@@ -113,19 +135,6 @@ class _AuthScreenState extends State<AuthScreen> {
               Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('أو', style: TextStyle(color: Colors.white54))),
               Expanded(child: Divider(color: Colors.white24)),
             ]),
-          ),
-          OutlinedButton.icon(
-            onPressed: busy ? null : signInWithGoogle,
-            icon: const Text('G', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF4285F4))),
-            label: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('المتابعة باستخدام Google', style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: BorderSide(color: authTeal.withValues(alpha: .65)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            ),
           ),
           TextButton(
             onPressed: busy ? null : () => setState(() { isRegister = !isRegister; error = null; }),
