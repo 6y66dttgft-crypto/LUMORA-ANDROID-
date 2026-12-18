@@ -24,6 +24,12 @@ class _AuthScreenState extends State<AuthScreen> {
   String? error;
 
   @override
+  void initState() {
+    super.initState();
+    error = widget.initialError;
+  }
+
+  @override
   void dispose() {
     email.dispose();
     password.dispose();
@@ -68,10 +74,13 @@ class _AuthScreenState extends State<AuthScreen> {
     if (busy) return;
     setState(() { busy = true; error = null; });
     try {
-      await Supabase.instance.client.auth.signInWithOAuth(
+      final launched = await Supabase.instance.client.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: googleRedirectUrl,
       );
+      if (!launched && mounted) {
+        setState(() => error = 'لم يتم فتح صفحة Google. أعد المحاولة وتأكد من اتصال الإنترنت.');
+      }
     } on AuthException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
