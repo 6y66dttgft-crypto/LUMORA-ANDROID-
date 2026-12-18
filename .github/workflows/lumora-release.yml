@@ -27,6 +27,30 @@ jobs:
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name lumora .
 
+      - name: Apply LUMORA ROYALE launcher icon and app name
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          strings = Path("android/app/src/main/res/values/strings.xml")
+          root = ET.parse(strings)
+          for item in root.getroot().findall("string"):
+              if item.attrib.get("name") == "app_name":
+                  item.text = "LUMORA ROYALE"
+          root.write(strings, encoding="utf-8", xml_declaration=True)
+          PY
+          for spec in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $spec
+            density="$1"
+            pixels="$2"
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            convert assets/branding/lumora_royale_icon.svg -background none -resize "${pixels}x${pixels}" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+          done
+          echo "LUMORA ROYALE launcher artwork and display name applied."
+          
       - name: Configure Google OAuth deep link
         run: |
           python3 - <<'PY'
