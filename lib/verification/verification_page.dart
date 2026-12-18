@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 const _ink = Color(0xFF071014);
 const _panel = Color(0xFF101E23);
@@ -17,6 +18,8 @@ class _VerificationPageState extends State<VerificationPage> {
   bool _loading = true;
   bool _sending = false;
   bool _consent = false;
+  XFile? _evidence;
+  final ImagePicker _picker = ImagePicker();
   Map<String, dynamic>? _request;
   String? _error;
 
@@ -52,24 +55,28 @@ class _VerificationPageState extends State<VerificationPage> {
   }
 
   Future<void> _startRequest() async {
-    if (!_consent || _sending) return;
+    if (!_consent || _sending || _evidence == null) return;
     setState(() => _sending = true);
     try {
       final user = Supabase.instance.client.auth.currentUser;
       if (user == null) throw const AuthException('سجّل الدخول أولاً.');
-      final row = await Supabase.instance.client
-          .from('verification_requests')
-          .insert({
-            'user_id': user.id,
-            'method': 'selfie_liveness',
-            'status': 'awaiting_liveness',
-            'consent_version': '1',
-          })
-          .select('id,status,created_at,updated_at')
-          .single();
+      final evidence = _evidence!;
+      final extension = evidence.name.contains('.') ? evidence.name.split('.').last.toLowerCase() : 'jpg';
+      final path = '${user.id}/verification/${DateTime.now().millisecondsSinceEpoch}.$extension';
+      await Supabase.instance.client.storage.from('lumora-verification').uploadBinary(
+        path, await evidence.readAsBytes(),
+        fileOptions: FileOptions(contentType: evidence.mimeType ?? 'image/jpeg'),
+      );
+      final row = await Supabase.instance.client.from('verification_requests').insert({
+        'user_id': user.id,
+        'method': 'identity_photo',
+        'status': 'in_review',
+        'consent_version': '1',
+        'evidence_path': path,
+      }).select('id,status,created_at,updated_at').single();
       if (!mounted) return;
       setState(() { _request = row; _sending = false; });
-      _message('تم تسجيل طلبك. سيبدأ فحص السيلفي عند ربط مزوّد فحص الحيوية الآمن.');
+      _message('تم إرسال صورة التحقق بشكل خاص. طلبك الآن قيد المراجعة اليدوية.');
     } on PostgrestException catch (e) {
       if (!mounted) return;
       setState(() => _sending = false);
@@ -88,7 +95,8 @@ class _VerificationPageState extends State<VerificationPage> {
 
   String _statusLabel(String? status) {
     switch (status) {
-      case 'awaiting_liveness': return 'بانتظار تفعيل فحص الحيوية';
+      case 'awaiting_liveness': return 'بانتظار فحص الحيوية';
+      case 'in_review': return 'قيد المراجعة';
       case 'in_review': return 'قيد المراجعة';
       case 'verified': return 'تم التحقق';
       case 'rejected': return 'لم ينجح التحقق';
@@ -172,8 +180,23 @@ class _VerificationPageState extends State<VerificationPage> {
                     controlAffinity: ListTileControlAffinity.leading,
                   ),
                   const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: hasOpenRequest || _sending ? null : () async {
+                      final picked = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 88, maxWidth: 1600);
+                      if (picked != null && mounted) setState(() => _evidence = picked);
+                    },
+                    icon: const Icon(Icons.image_outlined),
+                    label: Text(_evidence == null ? 'اختر صورة الهوية أو صورة شخصية واضحة' : 'تم اختيار: ${_evidence!.name}'),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'ستُحفظ الصورة في مساحة خاصة لا يراها الأعضاء. يراجعها مسؤول لومورا يدوياً؛ هذا ليس فحصاً آلياً للوجه أو إثباتاً حيوياً.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: _muted, height: 1.5, fontSize: 12),
+                  ),
+                  const SizedBox(height: 12),
                   FilledButton.icon(
-                    onPressed: hasOpenRequest || !_consent || _sending ? null : _startRequest,
+                    onPressed: hasOpenRequest || !_consent || _evidence == null || _sending ? null : _startRequest,
                     icon: _sending
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.shield_outlined),
@@ -183,7 +206,7 @@ class _VerificationPageState extends State<VerificationPage> {
                   OutlinedButton(onPressed: _loadRequest, child: const Text('تحديث الحالة')),
                   const SizedBox(height: 10),
                   const Text(
-                    'هذه المرحلة تجهّز الطلب والخصوصية فقط. فحص الحيوية الفعلي يحتاج ربط مزوّد متخصص واختباره؛ لن نعتبر الطلب موثّقاً قبل ذلك.',
+                    'لن تظهر شارة التوثيق قبل مراجعة الصورة والموافقة عليها من الإدارة.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: _muted, height: 1.5, fontSize: 12),
                   ),
