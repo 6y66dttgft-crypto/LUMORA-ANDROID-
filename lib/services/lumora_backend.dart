@@ -6,8 +6,17 @@ class LumoraBackend {
 
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
 
+  static bool _isLumoraAuthCallback(Uri uri) =>
+      uri.scheme == 'io.supabase.lumora' && uri.host == 'login-callback';
+
   static Future<void> initialize() async {
     if (!isConfigured) return;
-    await Supabase.initialize(url: url, publishableKey: publishableKey);
+    await Supabase.initialize(
+      url: url,
+      publishableKey: publishableKey,
+      authOptions: const FlutterAuthClientOptions(
+        detectSessionInUriPredicate: _isLumoraAuthCallback,
+      ),
+    );
   }
 }
