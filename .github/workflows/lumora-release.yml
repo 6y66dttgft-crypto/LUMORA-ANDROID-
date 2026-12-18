@@ -138,8 +138,9 @@ jobs:
                   </intent-filter>
               """
               source = source[:end] + intent_filter + source[end:]
-              manifest.write_text(source)
-          print("Google OAuth callback deep link configured.")
+          # Always persist the manifest, including permission-only changes.
+          manifest.write_text(source)
+          print("Google OAuth callback deep link and Internet permission configured.")
           PY
 
       - name: Install dependencies
