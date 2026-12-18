@@ -27,6 +27,32 @@ jobs:
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name lumora .
 
+      - name: Configure resilient Maven repositories
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/settings.gradle.kts")
+          if not p.exists():
+              raise SystemExit("Flutter did not generate android/settings.gradle.kts")
+          s = p.read_text()
+          plugin_block = "pluginManagement {"
+          dep_block = "dependencyResolutionManagement {"
+          mirror_plugin = '        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }\n        maven { url = uri("https://maven.aliyun.com/repository/central") }\n'
+          mirror_deps = '        maven { url = uri("https://maven.aliyun.com/repository/central") }\n'
+          if plugin_block not in s or dep_block not in s:
+              raise SystemExit("Unexpected Flutter Gradle settings structure; refusing unsafe patch.")
+          start = s.index(plugin_block)
+          end = s.index("repositories {", start) + len("repositories {")
+          if "maven.aliyun.com/repository/gradle-plugin" not in s[start:s.index("}", end)]:
+              s = s[:end] + "\n" + mirror_plugin + s[end:]
+          start = s.index(dep_block)
+          end = s.index("repositories {", start) + len("repositories {")
+          if "maven.aliyun.com/repository/central" not in s[start:s.index("}", end)]:
+              s = s[:end] + "\n" + mirror_deps + s[end:]
+          p.write_text(s)
+          print("Aliyun Maven mirrors added ahead of the standard repositories.")
+          PY
+
       - name: Apply LUMORA ROYALE launcher icon and app name
         run: |
           sudo apt-get update
