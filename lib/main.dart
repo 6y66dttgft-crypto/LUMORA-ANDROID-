@@ -26,7 +26,7 @@ class LumoraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'لومورا',
+      title: 'LUMORA ROYALE',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -74,7 +74,7 @@ class BackendSetupPage extends StatelessWidget {
         children: const [
           LumoraBrandMark(size: 92),
           SizedBox(height: 16),
-          Text('لومورا LUMORA', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          Text('لومورا رويال  LUMORA ROYALE', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
           SizedBox(height: 12),
           Text('واجهة التطبيق جاهزة، لكن يجب ربط مشروع Supabase أولاً لتفعيل التسجيل والحسابات.',
             textAlign: TextAlign.center, style: TextStyle(color: muted, height: 1.6)),
@@ -104,7 +104,7 @@ class _MainShellState extends State<MainShell> {
         title: const Row(children: [
           LumoraBrandMark(size: 34),
           SizedBox(width: 8),
-          Text('LUMORA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2, color: gold)),
+          Text('LUMORA ROYALE', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: gold)),
         ]),
         actions: [
           IconButton(onPressed: () => _notice(context, 'الإشعارات', 'ستظهر إشعارات حسابك هنا بعد ربط الخادم.'), icon: const Icon(Icons.notifications_none)),
