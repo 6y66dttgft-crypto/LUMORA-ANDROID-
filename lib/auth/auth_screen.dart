@@ -6,7 +6,7 @@ const Color authInk = Color(0xFF05090D);
 const Color authPanel = Color(0xFF111B20);
 const Color authTeal = Color(0xFF20D8C5);
 const Color authGold = Color(0xFFE0BD72);
-const String googleRedirectUrl = 'io.supabase.lumora://login-callback/';
+const String googleRedirectUrl = 'io.supabase.lumora://login-callback';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
