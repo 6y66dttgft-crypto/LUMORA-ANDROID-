@@ -190,6 +190,8 @@ jobs:
                       keyPassword = keystoreProperties["keyPassword"] as String
                       storeFile = file(keystoreProperties["storeFile"] as String)
                       storeType = "pkcs12"
+                      enableV1Signing = true
+                      enableV2Signing = true
                       storePassword = keystoreProperties["storePassword"] as String
                   }
               }
