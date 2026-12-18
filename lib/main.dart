@@ -49,7 +49,17 @@ class AppGate extends StatelessWidget {
     if (!LumoraBackend.isConfigured) return const BackendSetupPage();
     return StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
-      builder: (context, snapshot) => Supabase.instance.client.auth.currentSession == null ? const AuthScreen() : const MainShell(),
+      builder: (context, snapshot) {
+        final session = snapshot.data?.session ??
+            Supabase.instance.client.auth.currentSession;
+        if (session != null) return const MainShell();
+        if (snapshot.hasError) {
+          return AuthScreen(
+            initialError: 'تعذر استعادة جلسة الدخول. تحقق من الإنترنت ثم أعد المحاولة.',
+          );
+        }
+        return const AuthScreen();
+      },
     );
   }
 }
