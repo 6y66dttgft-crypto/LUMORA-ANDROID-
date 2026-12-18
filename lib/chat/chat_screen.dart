@@ -268,6 +268,20 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     }
   }
 
+  Future<void> _deleteForEveryone(String messageId) async {
+    try {
+      await Supabase.instance.client.from('messages').update({
+        'body': 'تم حذف هذه الرسالة',
+        'deleted_for_all': true,
+        'deleted_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', messageId);
+    } on PostgrestException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر حذف الرسالة: ${e.message}')));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر حذف الرسالة للجميع.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: chatInk,
@@ -299,7 +313,40 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                       border: Border.all(color: (mine ? chatTeal : chatGold).withValues(alpha: .22)),
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: Text(message['body'] as String),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            message['deleted_for_all'] == true ? 'تم حذف هذه الرسالة' : message['body'] as String,
+                            style: TextStyle(color: message['deleted_for_all'] == true ? chatMuted : Colors.white, fontStyle: message['deleted_for_all'] == true ? FontStyle.italic : FontStyle.normal),
+                          ),
+                        ),
+                        if (mine && message['deleted_for_all'] != true)
+                          PopupMenuButton<String>(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(minWidth: 44),
+                            icon: const Icon(Icons.more_vert, size: 18, color: chatMuted),
+                            onSelected: (value) async {
+                              if (value != 'delete') return;
+                              final confirm = await showDialog<bool>(
+                                context: context,
+                                builder: (dialogContext) => AlertDialog(
+                                  backgroundColor: chatPanel,
+                                  title: const Text('حذف الرسالة للجميع؟'),
+                                  content: const Text('ستظهر للطرف الآخر عبارة تفيد بأن الرسالة حُذفت.'),
+                                  actions: [
+                                    TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+                                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حذف')),
+                                  ],
+                                ),
+                              );
+                              if (confirm == true) await _deleteForEveryone(message['id'] as String);
+                            },
+                            itemBuilder: (_) => const [PopupMenuItem(value: 'delete', child: Text('حذف للجميع'))],
+                          ),
+                      ],
+                    ),
                   ),
                 );
               },
