@@ -114,6 +114,14 @@ jobs:
           if not manifest.exists():
               raise SystemExit("AndroidManifest.xml was not generated.")
           source = manifest.read_text()
+          # Release builds need INTERNET permission explicitly. Flutter's
+          # generated Android manifest may not include it by default.
+          if "android.permission.INTERNET" not in source:
+              root = re.search(r'<manifest\\b[^>]*>', source)
+              if not root:
+                  raise SystemExit("Could not find manifest root element.")
+              permission = '\\n    <uses-permission android:name="android.permission.INTERNET" />'
+              source = source[:root.end()] + permission + source[root.end():]
           if "io.supabase.lumora" not in source:
               activity = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
               if not activity:
