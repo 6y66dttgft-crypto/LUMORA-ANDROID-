@@ -31,26 +31,44 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("android/settings.gradle.kts")
-          if not p.exists():
-              raise SystemExit("Flutter did not generate android/settings.gradle.kts")
-          s = p.read_text()
-          plugin_block = "pluginManagement {"
-          dep_block = "dependencyResolutionManagement {"
-          mirror_plugin = '        maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }\n        maven { url = uri("https://maven.aliyun.com/repository/central") }\n'
-          mirror_deps = '        maven { url = uri("https://maven.aliyun.com/repository/central") }\n'
-          if plugin_block not in s or dep_block not in s:
-              raise SystemExit("Unexpected Flutter Gradle settings structure; refusing unsafe patch.")
-          start = s.index(plugin_block)
-          end = s.index("repositories {", start) + len("repositories {")
-          if "maven.aliyun.com/repository/gradle-plugin" not in s[start:s.index("}", end)]:
-              s = s[:end] + "\n" + mirror_plugin + s[end:]
-          start = s.index(dep_block)
-          end = s.index("repositories {", start) + len("repositories {")
-          if "maven.aliyun.com/repository/central" not in s[start:s.index("}", end)]:
-              s = s[:end] + "\n" + mirror_deps + s[end:]
-          p.write_text(s)
-          print("Aliyun Maven mirrors added ahead of the standard repositories.")
+
+          def add_mirror(path, parent, mirrors):
+              p = Path(path)
+              if not p.exists():
+                  raise SystemExit(f"Missing generated Gradle file: {path}")
+              source = p.read_text()
+              parent_at = source.find(parent)
+              if parent_at < 0:
+                  raise SystemExit(f"Could not find {parent!r} in {path}")
+              repo_at = source.find("repositories {", parent_at)
+              if repo_at < 0:
+                  raise SystemExit(f"Could not find repositories block after {parent!r} in {path}")
+              insert_at = repo_at + len("repositories {")
+              block_end = source.find("}", insert_at)
+              if block_end < 0:
+                  raise SystemExit(f"Unclosed repositories block in {path}")
+              existing = source[insert_at:block_end]
+              missing = [line for line in mirrors if line.split('"')[1] not in existing]
+              if missing:
+                  source = source[:insert_at] + "\n" + "\n".join("        " + line for line in missing) + source[insert_at:]
+                  p.write_text(source)
+              print(f"Maven mirror configuration verified in {path}")
+
+          add_mirror(
+              "android/settings.gradle.kts",
+              "pluginManagement {",
+              [
+                  'maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }',
+                  'maven { url = uri("https://maven.aliyun.com/repository/central") }',
+              ],
+          )
+          add_mirror(
+              "android/build.gradle.kts",
+              "allprojects {",
+              [
+                  'maven { url = uri("https://maven.aliyun.com/repository/central") }',
+              ],
+          )
           PY
 
       - name: Apply LUMORA ROYALE launcher icon and app name
