@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../widgets/lumora_brand_mark.dart';
 
 const Color authInk = Color(0xFF071014);
 const Color authPanel = Color(0xFF101E23);
@@ -87,12 +88,26 @@ class _AuthScreenState extends State<AuthScreen> {
       child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.blur_on_rounded, color: authGold, size: 68),
+          const LumoraBrandMark(size: 104),
           const SizedBox(height: 10),
           const Text('LUMORA', textAlign: TextAlign.center, style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, letterSpacing: 3, color: authGold)),
           const SizedBox(height: 8),
           Text(isRegister ? 'أنشئ حسابك وابدأ التواصل حول العالم' : 'مرحباً بعودتك إلى لومورا', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
-          const SizedBox(height: 30),
+          const SizedBox(height: 22),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: authPanel,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: authGold.withValues(alpha: .28)),
+            ),
+            child: const Column(children: [
+              Text('تواصل حول العالم', style: TextStyle(color: authGold, fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: 5),
+              Text('لحظات أقرب • عالم أوسع', style: TextStyle(color: Colors.white60, fontSize: 12)),
+            ]),
+          ),
+          const SizedBox(height: 22),
           Container(height: 1, margin: const EdgeInsets.only(bottom: 22), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, authGold.withValues(alpha: .65), authTeal.withValues(alpha: .65), Colors.transparent]))),
           FilledButton.icon(
             onPressed: busy ? null : signInWithGoogle,
