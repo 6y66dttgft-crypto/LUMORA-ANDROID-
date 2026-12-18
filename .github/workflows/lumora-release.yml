@@ -6,6 +6,7 @@ on:
     branches:
       - feature/lumora-foundation
       - feature/lumora-auth-welcome-refresh
+      - feature/lumora-social-core
 
 permissions:
   contents: read
