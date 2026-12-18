@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/lumora-foundation
+      - feature/lumora-auth-welcome-refresh
 
 permissions:
   contents: read
